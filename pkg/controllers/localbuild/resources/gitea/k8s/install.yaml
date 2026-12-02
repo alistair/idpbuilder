@@ -7,12 +7,12 @@ metadata:
   name: my-gitea-inline-config
   namespace: gitea
   labels:
-    helm.sh/chart: gitea-12.1.2
+    helm.sh/chart: gitea-12.7.0
     app: gitea
     app.kubernetes.io/name: gitea
     app.kubernetes.io/instance: my-gitea
-    app.kubernetes.io/version: "1.24.3"
-    version: "1.24.3"
+    app.kubernetes.io/version: "1.27.0"
+    version: "1.27.0"
     app.kubernetes.io/managed-by: Helm
 type: Opaque
 stringData:
@@ -53,12 +53,12 @@ metadata:
   name: my-gitea
   namespace: gitea
   labels:
-    helm.sh/chart: gitea-12.1.2
+    helm.sh/chart: gitea-12.7.0
     app: gitea
     app.kubernetes.io/name: gitea
     app.kubernetes.io/instance: my-gitea
-    app.kubernetes.io/version: "1.24.3"
-    version: "1.24.3"
+    app.kubernetes.io/version: "1.27.0"
+    version: "1.27.0"
     app.kubernetes.io/managed-by: Helm
 type: Opaque
 stringData:
@@ -143,7 +143,6 @@ stringData:
       rm $TMP_EXISTING_ENVS_FILE
     }
   
-  
     function env2ini::process_config_file() {
       local config_file="${1}"
       local section="$(basename "${config_file}")"
@@ -216,7 +215,7 @@ stringData:
       unset GITEA__SERVER__LFS_JWT_SECRET
     fi
   
-    environment-to-ini -o $GITEA_APP_INI
+    gitea config edit-ini --apply-env --config "$GITEA_APP_INI" --out "$GITEA_APP_INI"
   assertions: |
 ---
 # Source: gitea/templates/gitea/init.yaml
@@ -226,12 +225,12 @@ metadata:
   name: my-gitea-init
   namespace: gitea
   labels:
-    helm.sh/chart: gitea-12.1.2
+    helm.sh/chart: gitea-12.7.0
     app: gitea
     app.kubernetes.io/name: gitea
     app.kubernetes.io/instance: my-gitea
-    app.kubernetes.io/version: "1.24.3"
-    version: "1.24.3"
+    app.kubernetes.io/version: "1.27.0"
+    version: "1.27.0"
     app.kubernetes.io/managed-by: Helm
 type: Opaque
 stringData:
@@ -310,7 +309,7 @@ stringData:
           #   should add it to prevent requiring frequent admin password resets.
           local -a change_args
           change_args=(--username "${GITEA_ADMIN_USERNAME}" --password "${GITEA_ADMIN_PASSWORD}")
-          if gitea admin user change-password --help | grep -qF -- '--must-change-password'; then
+          if gitea admin user change-password --help | grep -F -- '--must-change-password' >/dev/null; then
             change_args+=(--must-change-password=false)
           fi
           gitea admin user change-password "${change_args[@]}"
@@ -356,22 +355,22 @@ spec:
     requests:
       storage: 5Gi
 ---
-# Source: gitea/templates/gitea/http-svc.yaml
+# Source: gitea/templates/gitea/httpService.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: my-gitea-http
-  namespace: gitea
+  annotations:
+    {}
   labels:
-    helm.sh/chart: gitea-12.1.2
+    helm.sh/chart: gitea-12.7.0
     app: gitea
     app.kubernetes.io/name: gitea
     app.kubernetes.io/instance: my-gitea
-    app.kubernetes.io/version: "1.24.3"
-    version: "1.24.3"
+    app.kubernetes.io/version: "1.27.0"
+    version: "1.27.0"
     app.kubernetes.io/managed-by: Helm
-  annotations:
-    {}
+  name: my-gitea-http
+  namespace: gitea
 spec:
   type: NodePort
   externalTrafficPolicy: Local
@@ -384,22 +383,22 @@ spec:
     app.kubernetes.io/name: gitea
     app.kubernetes.io/instance: my-gitea
 ---
-# Source: gitea/templates/gitea/ssh-svc.yaml
+# Source: gitea/templates/gitea/sshService.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: my-gitea-ssh
-  namespace: gitea
+  annotations:
+    {}
   labels:
-    helm.sh/chart: gitea-12.1.2
+    helm.sh/chart: gitea-12.7.0
     app: gitea
     app.kubernetes.io/name: gitea
     app.kubernetes.io/instance: my-gitea
-    app.kubernetes.io/version: "1.24.3"
-    version: "1.24.3"
+    app.kubernetes.io/version: "1.27.0"
+    version: "1.27.0"
     app.kubernetes.io/managed-by: Helm
-  annotations:
-    {}
+  name: my-gitea-ssh
+  namespace: gitea
 spec:
   type: NodePort
   externalTrafficPolicy: Local
@@ -421,12 +420,12 @@ metadata:
   namespace: gitea
   annotations:
   labels:
-    helm.sh/chart: gitea-12.1.2
+    helm.sh/chart: gitea-12.7.0
     app: gitea
     app.kubernetes.io/name: gitea
     app.kubernetes.io/instance: my-gitea
-    app.kubernetes.io/version: "1.24.3"
-    version: "1.24.3"
+    app.kubernetes.io/version: "1.27.0"
+    version: "1.27.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 1
@@ -442,14 +441,14 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 529f6c0b7da42b761507752b5efbd94a13eec00379a39efd0b561b3901796044
+        checksum/config: 3342317fc02865a239a06f0211a686d2455b2d62ed971950871649ed6aeb751d
       labels:
-        helm.sh/chart: gitea-12.1.2
+        helm.sh/chart: gitea-12.7.0
         app: gitea
         app.kubernetes.io/name: gitea
         app.kubernetes.io/instance: my-gitea
-        app.kubernetes.io/version: "1.24.3"
-        version: "1.24.3"
+        app.kubernetes.io/version: "1.27.0"
+        version: "1.27.0"
         app.kubernetes.io/managed-by: Helm
     spec:
       
@@ -457,7 +456,7 @@ spec:
         fsGroup: 1000
       initContainers:
         - name: init-directories
-          image: "docker.gitea.com/gitea:1.24.3-rootless"
+          image: "docker.gitea.com/gitea:1.27.0-rootless"
           imagePullPolicy: IfNotPresent
           command:
             - "/usr/sbinx/init_directory_structure.sh"
@@ -478,17 +477,15 @@ spec:
             - name: data
               mountPath: /data
             
-          securityContext:
-            {}
           resources:
             limits: {}
             requests:
               cpu: 100m
               memory: 128Mi
         - name: init-app-ini
-          image: "docker.gitea.com/gitea:1.24.3-rootless"
+          image: "docker.gitea.com/gitea:1.27.0-rootless"
           imagePullPolicy: IfNotPresent
-          command: 
+          command:
           - "/usr/sbinx/config_environment.sh"
           env:
             - name: GITEA_APP_INI
@@ -513,15 +510,13 @@ spec:
             - name: inline-config-sources
               mountPath: /env-to-ini-mounts/inlines/
             
-          securityContext:
-            {}
           resources:
             limits: {}
             requests:
               cpu: 100m
               memory: 128Mi
         - name: configure-gitea
-          image: "docker.gitea.com/gitea:1.24.3-rootless"
+          image: "docker.gitea.com/gitea:1.27.0-rootless"
           command:
           - "/usr/sbinx/configure_gitea.sh"
           imagePullPolicy: IfNotPresent
@@ -566,7 +561,7 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
         - name: gitea
-          image: "docker.gitea.com/gitea:1.24.3-rootless"
+          image: "docker.gitea.com/gitea:1.27.0-rootless"
           imagePullPolicy: IfNotPresent
           env:
             # SSH Port values have to be set here as well for openssh configuration
@@ -608,8 +603,6 @@ spec:
               port: http
             timeoutSeconds: 1
           resources:
-            {}
-          securityContext:
             {}
           volumeMounts:
             - name: temp
